@@ -1,9 +1,6 @@
-import torch  
-import numpy as np  
-import matplotlib.pyplot as plt  
-from transformers import GPT2Config, GPT2Model  
+import torch
+from transformers import GPT2Config, GPT2Model
 from transformers.pytorch_utils import Conv1D
-import math  
 
 class GPTTrack(torch.nn.Module):  
     """  
@@ -77,7 +74,7 @@ class GPTTrack(torch.nn.Module):
     def forward(self, samples, labels=None, *args_, flg_train=True, **kwargs):  
         batch_size = samples.shape[0]  
         
-        if kwargs["mode"]=="test":
+        if kwargs.get("mode") == "test":
             flg_train = False
         
         if flg_train and labels is not None:
@@ -103,7 +100,7 @@ class GPTTrack(torch.nn.Module):
             # 预测阶段 - 自回归生成
             # 输入嵌入  
             input_embeds = self.input_proj(samples)   
-            predictions = torch.zeros(batch_size, self.out_time_dim, self.state_dim_out, device=self.device)  
+            predictions = samples.new_zeros(batch_size, self.out_time_dim, self.state_dim_out)
             current_embeds = input_embeds  
             
             for i in range(self.out_time_dim):  
@@ -181,6 +178,9 @@ class GPTTrack(torch.nn.Module):
 
 # 测试代码 - 生成正弦函数数据并训练模型  
 def test_sine_prediction(device="cuda:0"):  
+    import numpy as np
+    import matplotlib.pyplot as plt
+
     # 设置随机种子以保证可复现性  
     torch.manual_seed(42)  
     np.random.seed(42)  
@@ -327,4 +327,4 @@ def test_sine_prediction(device="cuda:0"):
 if __name__ == "__main__":  
     # 可以指定任何可用的GPU设备  
     device = "cuda:0" if torch.cuda.is_available() else "cpu"  
-    model, train_losses, val_losses = test_sine_prediction(device)  
+    model, train_losses, val_losses = test_sine_prediction(device)

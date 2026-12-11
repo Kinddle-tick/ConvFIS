@@ -363,7 +363,7 @@ class TerminalControl(object):
             # self.args.sys_stdout_ = self.original_stdout
 
     def check_input(self, enable=True):
-        if enable:
+        if enable and os.name != "nt" and sys.stdin is not None and sys.stdin.isatty():
             if select.select([sys.stdin], [], [], 0)[0]:
                 user_input = sys.stdin.readline()
                 if user_input == "\n":

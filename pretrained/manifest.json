@@ -1,0 +1,513 @@
+{
+  "model_configs": {
+    "GPT-2": {
+      "state_dim_in": 4,
+      "state_dim_out": 4,
+      "in_time_dim": 60,
+      "out_time_dim": 40,
+      "num_layers": 6,
+      "n_head": 8,
+      "n_embd": 128,
+      "dropout": 0.1,
+      "device": "cpu"
+    },
+    "LSTM": {
+      "state_dim": 4,
+      "in_time_dim": 60,
+      "out_time_dim": 40,
+      "num_layers": 1,
+      "hidden_state_dim": 9
+    },
+    "MoE-LSTM": {
+      "seq_len": 60,
+      "pred_len": 40,
+      "enc_in": 4,
+      "c_out": 4,
+      "num_experts": 4,
+      "hidden_dim": 16,
+      "num_layers": 2,
+      "dropout": 0.1,
+      "task_name": "long_term_forecast"
+    },
+    "SparseTSF": {
+      "seq_len": 60,
+      "pred_len": 40,
+      "enc_in": 4,
+      "period_len": 40,
+      "model_type": "mlp",
+      "d_model": 256,
+      "refine_heads": 1,
+      "refine_dim": 128
+    },
+    "ConvFIS-16": {
+      "state_dim_in": 4,
+      "state_dim_out": 4,
+      "time_dim_in": 60,
+      "time_dim_out": 40,
+      "rule_num": 16,
+      "raw_branch_out_dim": 9,
+      "pattern_num": 8,
+      "dff_tnorm_min": false,
+      "time_horizon": 15,
+      "norm_branch_in_dim": 2,
+      "norm_branch_out_dim": 4
+    },
+    "ConvFIS-1": {
+      "state_dim_in": 4,
+      "state_dim_out": 4,
+      "time_dim_in": 60,
+      "time_dim_out": 40,
+      "rule_num": 1,
+      "raw_branch_out_dim": 9,
+      "pattern_num": 8,
+      "dff_tnorm_min": false,
+      "time_horizon": 15,
+      "norm_branch_in_dim": 2,
+      "norm_branch_out_dim": 4
+    },
+    "ConvFIS-2": {
+      "state_dim_in": 4,
+      "state_dim_out": 4,
+      "time_dim_in": 60,
+      "time_dim_out": 40,
+      "rule_num": 2,
+      "raw_branch_out_dim": 9,
+      "pattern_num": 8,
+      "dff_tnorm_min": false,
+      "time_horizon": 15,
+      "norm_branch_in_dim": 2,
+      "norm_branch_out_dim": 4
+    },
+    "ConvFIS-4": {
+      "state_dim_in": 4,
+      "state_dim_out": 4,
+      "time_dim_in": 60,
+      "time_dim_out": 40,
+      "rule_num": 4,
+      "raw_branch_out_dim": 9,
+      "pattern_num": 8,
+      "dff_tnorm_min": false,
+      "time_horizon": 15,
+      "norm_branch_in_dim": 2,
+      "norm_branch_out_dim": 4
+    },
+    "ConvFIS-8": {
+      "state_dim_in": 4,
+      "state_dim_out": 4,
+      "time_dim_in": 60,
+      "time_dim_out": 40,
+      "rule_num": 8,
+      "raw_branch_out_dim": 9,
+      "pattern_num": 8,
+      "dff_tnorm_min": false,
+      "time_horizon": 15,
+      "norm_branch_in_dim": 2,
+      "norm_branch_out_dim": 4
+    },
+    "ConvFIS-32": {
+      "state_dim_in": 4,
+      "state_dim_out": 4,
+      "time_dim_in": 60,
+      "time_dim_out": 40,
+      "rule_num": 32,
+      "raw_branch_out_dim": 9,
+      "pattern_num": 8,
+      "dff_tnorm_min": false,
+      "time_horizon": 15,
+      "norm_branch_in_dim": 2,
+      "norm_branch_out_dim": 4
+    },
+    "ConvFIS-64": {
+      "state_dim_in": 4,
+      "state_dim_out": 4,
+      "time_dim_in": 60,
+      "time_dim_out": 40,
+      "rule_num": 64,
+      "raw_branch_out_dim": 9,
+      "pattern_num": 8,
+      "dff_tnorm_min": false,
+      "time_horizon": 15,
+      "norm_branch_in_dim": 2,
+      "norm_branch_out_dim": 4
+    },
+    "ConvFIS-128": {
+      "state_dim_in": 4,
+      "state_dim_out": 4,
+      "time_dim_in": 60,
+      "time_dim_out": 40,
+      "rule_num": 128,
+      "raw_branch_out_dim": 9,
+      "pattern_num": 8,
+      "dff_tnorm_min": false,
+      "time_horizon": 15,
+      "norm_branch_in_dim": 2,
+      "norm_branch_out_dim": 4
+    },
+    "Transformer": {
+      "seq_len": 60,
+      "pred_len": 40,
+      "output_attention": false,
+      "use_norm": false,
+      "d_model": 512,
+      "embed": "linear",
+      "freq": "h",
+      "dropout": 0.1,
+      "class_strategy": "simple",
+      "factor": 5,
+      "n_heads": 8,
+      "e_layers": 6,
+      "d_ff": 512,
+      "activation": "relu",
+      "channel_independence": false,
+      "c_out": 4,
+      "dec_in": 4,
+      "enc_in": 4,
+      "d_layers": 6
+    },
+    "iTransformer": {
+      "seq_len": 60,
+      "pred_len": 40,
+      "output_attention": false,
+      "use_norm": false,
+      "d_model": 512,
+      "embed": "linear",
+      "freq": "h",
+      "dropout": 0.1,
+      "class_strategy": "simple",
+      "factor": 5,
+      "n_heads": 8,
+      "e_layers": 6,
+      "d_ff": 512,
+      "activation": "relu"
+    },
+    "DLinear": {
+      "seq_len": 60,
+      "pred_len": 40,
+      "enc_in": 4,
+      "moving_avg": 1,
+      "task_name": "long_term_forecast"
+    }
+  },
+  "checkpoints": {
+    "benchmark/6s/GPT-2": {
+      "model": "GPT-2",
+      "config": "GPT-2",
+      "source": "20250429_12-34-43_Gpt_quin33_6s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L22",
+      "epoch": 225,
+      "sha256": "4ea12cb6db433272142586144b228a558eb77a8800831c48275cd0446ce07053"
+    },
+    "benchmark/6s/Transformer": {
+      "model": "Transformer",
+      "config": "Transformer",
+      "source": "20250419_23-45-04_Transformer_quin33_6s_Linux_train/models/best_valid",
+      "config_source": "training_code",
+      "epoch": 10,
+      "sha256": "1651c9befc631d7b8e59c69e6a70db6e49d31a125f36f26efa4605931547f9e8"
+    },
+    "benchmark/6s/iTransformer": {
+      "model": "iTransformer",
+      "config": "iTransformer",
+      "source": "20250425_16-50-23_iTransformer_quin33_6s_Linux/models/best_valid",
+      "config_source": "training_code",
+      "epoch": 85,
+      "sha256": "97dfc705cc1c65e5307e21908f78bd869de968e64b8acb15195477790b3ee979"
+    },
+    "benchmark/6s/LSTM": {
+      "model": "LSTM",
+      "config": "LSTM",
+      "source": "20250421_16-20-28_LSTM_quin33_6s_Linux_train/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 280,
+      "sha256": "1d99ed968962e0e1a12db410f78a840405b550871652695a4e11f09fa7f3596f"
+    },
+    "benchmark/6s/MoE-LSTM": {
+      "model": "MoE-LSTM",
+      "config": "MoE-LSTM",
+      "source": "20260301_23-41-45_MoE_LSTM_quin33_6s_trained_Linux/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 495,
+      "sha256": "1a0f3d4803ca4f413a3d462c3d1ac85be66d991c765fbb941871bf3be9491fc4"
+    },
+    "benchmark/6s/DLinear": {
+      "model": "DLinear",
+      "config": "DLinear",
+      "source": "20250426_10-53-33_DLinear_quin33_6s_Linux_train/models/best_valid",
+      "config_source": "training_code",
+      "epoch": 40,
+      "sha256": "785af8081a0babc3b8414534591e8e6bd6fad053b79a9ba1df4e68b60e0900f8"
+    },
+    "benchmark/6s/SparseTSF": {
+      "model": "SparseTSF",
+      "config": "SparseTSF",
+      "source": "20260309_18-46-58_SparseTSF_quin33_6s_trained_Linux/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 45,
+      "sha256": "0cef8f6d099fbaeb4a11595001db6ab19858340120fdd1b9628330d42191fb77"
+    },
+    "benchmark/6s/ConvFIS": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-16",
+      "source": "20250905_09-43-30_ConvFis_quin33_6s_trained_Linux/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 828,
+      "sha256": "eb033d8cbb37c8b79573357ad4864dea9e2d6df88bcc5447ec9a39ff86ca7eb1"
+    },
+    "benchmark/10s/GPT-2": {
+      "model": "GPT-2",
+      "config": "GPT-2",
+      "source": "20250429_20-53-49_GPT2_quin33_10s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L22",
+      "epoch": 165,
+      "sha256": "8bc0c91708b2972abf339ec38f3c3c3ff0376d2bc7553630383712001f5d7843"
+    },
+    "benchmark/10s/Transformer": {
+      "model": "Transformer",
+      "config": "Transformer",
+      "source": "20250413_00-35-55_Transformer_quin33_10s_Linux_train/models/best_valid",
+      "config_source": "training_code",
+      "epoch": 70,
+      "sha256": "88b42dc1bf327cc53b44223886f9f93212d024388c80fc0a1ce02b491594322d"
+    },
+    "benchmark/10s/iTransformer": {
+      "model": "iTransformer",
+      "config": "iTransformer",
+      "source": "20250414_22-29-04_iTransformer_quin33_10s_Linux_train/models/best_valid",
+      "config_source": "training_code",
+      "epoch": 190,
+      "sha256": "755ea334de8cfb0ab6170d706b7243fdd36129397308c0ce9f84925c37e0b89b"
+    },
+    "benchmark/10s/LSTM": {
+      "model": "LSTM",
+      "config": "LSTM",
+      "source": "20250413_12-18-33_LSTM_quin33_10s_Linux_train/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 550,
+      "sha256": "42e59f1bf7aa0ada94085bb973278a73a214a2b8fa1de80d04b8bc6966b304ce"
+    },
+    "benchmark/10s/MoE-LSTM": {
+      "model": "MoE-LSTM",
+      "config": "MoE-LSTM",
+      "source": "20260302_09-47-02_MoE_LSTM_quin33_10s_trained_Linux/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 480,
+      "sha256": "85d5829e439333f51510a3699c874f7dbd2050f147b8e28aa06aebe2fd5a5e3b"
+    },
+    "benchmark/10s/DLinear": {
+      "model": "DLinear",
+      "config": "DLinear",
+      "source": "20250426_13-09-39_DLinear_quin33_10s_Linux_train/models/best_valid",
+      "config_source": "training_code",
+      "epoch": 445,
+      "sha256": "ab73b379006da9deb2862703d8779b3a18a69ff64444d09106b0abad0d1461a5"
+    },
+    "benchmark/10s/SparseTSF": {
+      "model": "SparseTSF",
+      "config": "SparseTSF",
+      "source": "20260309_20-03-52_SparseTSF_quin33_10s_trained_Linux/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 360,
+      "sha256": "ca317031ddb1625d488da33886047f6948c41f4d13cfc49b8f16fe6068055a57"
+    },
+    "benchmark/10s/ConvFIS": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-16",
+      "source": "20250904_17-03-36_ConvFis_quin33_10s_trained_Linux/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 498,
+      "sha256": "beec11c4a567b511b72df29a7f7aafacfd3f265115f369314ddeb92574f4ebf0"
+    },
+    "benchmark/20s/GPT-2": {
+      "model": "GPT-2",
+      "config": "GPT-2",
+      "source": "20250430_03-24-11_GPT2_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L22",
+      "epoch": 855,
+      "sha256": "c5b6b983b7c51be21bd7e80fb2feb839fcb9db74510d647ec75b6e85869c6732"
+    },
+    "benchmark/20s/Transformer": {
+      "model": "Transformer",
+      "config": "Transformer",
+      "source": "20250414_23-02-58_Transformer_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "training_code",
+      "epoch": 10,
+      "sha256": "1e0523cb3b1e89176866cc3cbb7f978308aa7ae7b7fa624f2f3f3e4bd2ed4a62"
+    },
+    "benchmark/20s/iTransformer": {
+      "model": "iTransformer",
+      "config": "iTransformer",
+      "source": "20250415_21-08-10_iTransformer_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "training_code",
+      "epoch": 90,
+      "sha256": "22b366b4cf739a76aecd1dbcd4450e13a956773d54b1bd5a72c9be7639e6f5b3"
+    },
+    "benchmark/20s/LSTM": {
+      "model": "LSTM",
+      "config": "LSTM",
+      "source": "20250415_21-28-56_LSTM_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 675,
+      "sha256": "4c2c087eccb940db1a3f59180cdc0f1aea5e6a8cd6688ff5d0b49777864f209f"
+    },
+    "benchmark/20s/MoE-LSTM": {
+      "model": "MoE-LSTM",
+      "config": "MoE-LSTM",
+      "source": "20260302_12-43-41_MoE_LSTM_quin33_20s_trained_Linux/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 305,
+      "sha256": "966fba448ac043cd7d77d7f9c9862921fa7e2b9737442e08d4dfdebd872544cf"
+    },
+    "benchmark/20s/DLinear": {
+      "model": "DLinear",
+      "config": "DLinear",
+      "source": "20250427_00-40-21_DLinear_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "training_code",
+      "epoch": 625,
+      "sha256": "6979db765b1a51a63c6b5bd9e21a311f4fe09613b6ea1f6677650d4f5e39f8d2"
+    },
+    "benchmark/20s/SparseTSF": {
+      "model": "SparseTSF",
+      "config": "SparseTSF",
+      "source": "20260309_21-14-26_SparseTSF_quin33_20s_trained_Linux/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 465,
+      "sha256": "719de2fc4f3f3e3fd78b39074548d83f6ece6669af31dce593b5ac81ca9b8b35"
+    },
+    "benchmark/20s/ConvFIS": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-16",
+      "source": "20250828_14-40-58_ConvFis_quin33_20s_trained_Linux/models/best_valid",
+      "config_source": "config.json",
+      "epoch": 501,
+      "sha256": "03d35aa8ff54509a3ccaee75d5f07988266508d297891b66f1d3d3ea33dc5d77"
+    },
+    "ablation/1": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-1",
+      "source": "20250506_13-44-09_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 498,
+      "sha256": "b2227df28edc4ff941508d956e2ba3d78604ebc52c43cdfd836a07d6b933c722"
+    },
+    "ablation/2": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-2",
+      "source": "20250506_14-05-43_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 498,
+      "sha256": "2f5bed6bc00e3f8d607c5912b375613b0f60e4b75be7d90ca12bcd81b368b044"
+    },
+    "ablation/4": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-4",
+      "source": "20250506_14-22-57_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 498,
+      "sha256": "aca10a1004103141e44b2385a259344b7dbb93581e99d75e76ba7bee495dc368"
+    },
+    "ablation/8": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-8",
+      "source": "20250506_14-34-32_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 498,
+      "sha256": "edc196b360c8123287c57dd1e7a037ee84ab0a6eefefbdb45ff441f1f9938e22"
+    },
+    "ablation/16": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-16",
+      "source": "20250506_14-48-24_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 498,
+      "sha256": "05ce31c1a67e8222be92b788967c2c74522c0dc0346ca0f7a586e3b0c79598d6"
+    },
+    "ablation/32": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-32",
+      "source": "20250506_15-05-35_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 480,
+      "sha256": "1ff70c67f20eb92acf5af12ac3ec29895214fb7efdb8646381523c0f95ee3921"
+    },
+    "ablation/64": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-64",
+      "source": "20250506_15-44-05_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 420,
+      "sha256": "6ce7757abae1293753c754c772fbee5104b572d0446117bbd486c7d31c94dbb7"
+    },
+    "ablation/128": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-128",
+      "source": "20250506_16-56-08_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 150,
+      "sha256": "e367f0616532461957909f6fb3594368f26d51c385b0ddcd1fb980d002132ebf"
+    },
+    "rules/37": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-64",
+      "source": "20250612_10-03-38_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 492,
+      "sha256": "3e4950cb05a32b8daeb77c873e8261072d0015bea05fb8cb0e623ef54c3720b3"
+    },
+    "rules/23": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-64",
+      "source": "20250612_10-55-23_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 486,
+      "sha256": "730e925d8f586554027d0b83a865888fa32b3934cca9ea07709f0f1f17bddd5f"
+    },
+    "rules/78": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-64",
+      "source": "20250612_11-44-46_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 477,
+      "sha256": "9e2abc9b23cb8f268f5ce01edbe8230b219286fa230c5abf53202739def7d38e"
+    },
+    "rules/15": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-64",
+      "source": "20250612_12-59-48_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 498,
+      "sha256": "883c74a0fa8cc5a93c9543d0b06eeaedc98298a1aa2243e256dfd3ed675052f5"
+    },
+    "rules/64": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-64",
+      "source": "20250612_16-14-04_ConvFis_quin33_20s_Linux_train/models/best_valid",
+      "config_source": "log_main.md#L23",
+      "epoch": 495,
+      "sha256": "46f9786a457e0ed0b78a11009041a5bb6043ea11070ed2514b45e507253fd1fc"
+    },
+    "antecedents/0": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-64",
+      "source": "20250714_15-50-48_ConvFis_quin33_20s_Linux_trained/models/init_train",
+      "config_source": "log_main.md#L26",
+      "epoch": 0,
+      "sha256": "f499292515203ecf6e7384d21881c2d91324e49f80224c4792351f8879c3a06d"
+    },
+    "antecedents/64": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-64",
+      "source": "20250714_15-50-48_ConvFis_quin33_20s_Linux_trained/models/cp_train64",
+      "config_source": "log_main.md#L26",
+      "epoch": 64,
+      "sha256": "a0a78c080eaf9e79051f219382cd2c56a94df1ec33575a260559e79a13980b25"
+    },
+    "antecedents/500": {
+      "model": "ConvFIS",
+      "config": "ConvFIS-64",
+      "source": "20250714_15-50-48_ConvFis_quin33_20s_Linux_trained/models/cp_train500",
+      "config_source": "log_main.md#L26",
+      "epoch": 500,
+      "sha256": "8b4072e0ec02fd162741bfd5bf64bcdd8762640db5bd3ddc41d36832675de3bf"
+    }
+  }
+}

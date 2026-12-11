@@ -1,5 +1,23 @@
 
-*.pyc
-output
-tensorboard
-__pycache__
+# Python and IDE files
+__pycache__/
+*.py[cod]
+/.idea/
+/.venv/
+/.pytest_cache/
+
+# Training, evaluation, figures and separately distributed checkpoints
+/output/
+/tensorboard/
+*.pt
+*.pth
+*.zip
+
+# The processed MixTrack CSV and JSON files are sufficient for this project.
+/source/*.sqlite
+/source/data_group/*/pic/
+
+# Local manuscript files and research notes
+/docs/
+/AGENTS.md
+/research_log.md

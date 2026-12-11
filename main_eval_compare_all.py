@@ -1,168 +1,157 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-# @Time    : 2025/3/5 16:34
-# @Author  : oliver
-# @File    : main_eval_fis_conv_dim.py
-# @Software: PyCharm
-# from main_train_fis_conv_dim import *
-import re
-import sys
-import os
+"""Task: compare trajectory forecasters and generate the panels for Figures 1–4."""
+
+import argparse
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+import pandas as pd
 import torch
-from collections import OrderedDict
-# from config import *
-from config import load_config
-# from frame.eval_process.eval_analyze import EvalConvFisHandler
-# from frame.trainer import Trainer
-# from frame.training_args import TrainingArguments
-from frame import Trainer, EvalConvFisHandler
-from support_config_parser import ConfigManager
-from frame import EvalTrackHandler
-"""
-比较若干个不同模型的推理效果, 会缺省一些独属于ConvFIS的分析。
-Comparing the effects of Inference (prediction) across a number of different models,
-will miss some analyses that are unique to ConvFIS.
-"""
-# path = "output/runs_log/20250425_16-50-23_iTransformer_quin33_6s_Linux"
-section_map = {"ConvFIS":"model_ConvFis",
-               "Transformer": "model_Transformer",
-               "iTransformer": "model_iTransformer",
-               "LSTM": "model_LSTM",
-               "GPT-2": "model_GPT2",
-               "DLinear":"model_DLinear"
-               }
+from matplotlib import pyplot as plt
 
-# 6s
-model_dict_6s = OrderedDict({
-    "GPT-2": "output/runs_log/20250429_12-34-43_Gpt_quin33_6s_Linux_train",
-    "Transformer": "output/runs_log/20250419_23-45-04_Transformer_quin33_6s_Linux_train",
-    "iTransformer": "output/runs_log/20250425_16-50-23_iTransformer_quin33_6s_Linux",
-    "LSTM": "output/runs_log/20250421_16-20-28_LSTM_quin33_6s_Linux_train",
-    "DLinear":"output/runs_log/20250426_10-53-33_DLinear_quin33_6s_Linux_train",
-    "ConvFIS": "output/runs_log/20250424_20-32-48_ConvFis_quin33_6s_Linux_train",
-})
+from reproduction.checkpoints import TRAINING_MODULES, load_model, load_training_checkpoint
+from reproduction.data import FORECAST, GROUPS, difficulty_groups, load_eval_data
+from reproduction.figures import FigureReporter, positive_int
+from reproduction.metrics import trajectory_errors
 
-# 10s
-model_dict_10s = OrderedDict({
-    "GPT-2": "output/runs_log/20250429_20-53-49_GPT2_quin33_10s_Linux_train",
-    "Transformer": "output/runs_log/20250413_00-35-55_Transformer_quin33_10s_Linux_train",
-    "iTransformer": "output/runs_log/20250414_22-29-04_iTransformer_quin33_10s_Linux_train",
-    "LSTM": "output/runs_log/20250413_12-18-33_LSTM_quin33_10s_Linux_train",
-    "DLinear":"output/runs_log/20250426_13-09-39_DLinear_quin33_10s_Linux_train",
-    "ConvFIS": "output/runs_log/20250424_22-11-37_ConvFis_quin33_10s_Linux_train",
-})
 
-# 20s.
-model_dict_20s = OrderedDict({
-    "GPT-2": "output/runs_log/20250430_03-24-11_GPT2_quin33_20s_Linux_train",
-    "Transformer": "output/runs_log/20250414_23-02-58_Transformer_quin33_20s_Linux_train",
-    "iTransformer": "output/runs_log/20250415_21-08-10_iTransformer_quin33_20s_Linux_train",
-    "LSTM": "output/runs_log/20250415_21-28-56_LSTM_quin33_20s_Linux_train",
-    "DLinear":"output/runs_log/20250427_00-40-21_DLinear_quin33_20s_Linux_train",
-    "ConvFIS": "output/runs_log/20250424_21-43-29_ConvFis_quin33_20s_Linux_train",
-})
+METRICS = {
+    "euclidean": "Euclidean distance", "mae": "MAE", "mape": "MAPE(%)",
+    "mse": "MSE", "rmse": "RMSE",
+}
 
-analyze_dict  = model_dict_20s
-data_sec_name = "dataset_quin33_20s"
-# analyze_dict  = model_dict_10s
-# data_sec_name = "dataset_quin33_10s"
-# analyze_dict  = model_dict_6s
-# data_sec_name = "dataset_quin33_6s"
 
-prefix = "CompareAll_" + data_sec_name
+@torch.inference_mode()
+def predict(model, samples, batch_size, device):
+    """Measure synchronized model time, excluding checkpoint and data transfers."""
+    predictions = []
+    seconds = 0.0
+    for start in range(0, len(samples), batch_size):
+        batch = torch.as_tensor(samples[start:start + batch_size], device=device)
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
+        before = perf_counter()
+        result = model(batch, mode="test")
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
+        seconds += perf_counter() - before
+        prediction = result["output"] if isinstance(result, dict) else result
+        predictions.append(prediction.cpu().numpy())
+    return np.concatenate(predictions), seconds * 1000 / len(samples)
 
-ignore_list = ["Transformer", "GPT-2"]
-# ignore_list = []
-if __name__ == '__main__':
-    load_config()
-    cfg = ConfigManager("default.ini", data_sec_name, save_dir_prefix = prefix,)
 
-    columns = cfg.data_processed.columns
-    raw_tracks = [track[columns].to_numpy() for track in cfg.data_original]
-    reporter = cfg.root_reporter
-    # eval_hd = EvalConvFisHandler(reporter,"ConvFIS", plot_mode="academic_mode")
-
-    with EvalConvFisHandler(reporter,"ConvFIS", plot_mode="academic_mode") as eval_hd:
-        for name, model_save_dir in analyze_dict.items():
-            if name in ignore_list:
+def evaluate(data, names, batch_size, device, checkpoints=None):
+    checkpoints = checkpoints or {}
+    groups = difficulty_groups(data)
+    print(f"MixTrack-{data.interval_s}s, {len(data)} windows",
+          {group: len(ids) for group, ids in groups.items()}, flush=True)
+    targets = data.inverse(data.targets)
+    indicators = {}
+    curves = {}
+    for name in names:
+        if name in checkpoints:
+            model = load_training_checkpoint(name, checkpoints[name], data.interval_s, device)
+        else:
+            model = load_model(f"benchmark/{data.interval_s}s/{name}", device=device)
+        predictions, ms = predict(model, data.samples, batch_size, device)
+        predictions = data.inverse(predictions)
+        if predictions.shape != targets.shape or not np.isfinite(predictions).all():
+            raise ValueError(f"Invalid predictions for {name} on MixTrack-{data.interval_s}s")
+        values = {
+            ("total_params", "/"): sum(p.numel() for p in model.parameters()),
+            ("trainable_params", "/"): sum(p.numel() for p in model.parameters() if p.requires_grad),
+            ("eval_time_per_item_ms", "/"): ms,
+            ("eval_items_per_ms", "/"): 1 / ms,
+        }
+        for group, ids in {"all": slice(None), **groups}.items():
+            if group != "all" and not len(ids):
                 continue
+            errors = trajectory_errors(predictions[ids], targets[ids])
+            for key, value in errors.items():
+                values[METRICS[key], group] = value
+        indicators[name] = values
+        distances = np.linalg.norm(predictions[..., :2] - targets[..., :2], axis=-1)
+        curves[name] = distances.mean(axis=0)
+        print(f"{name}   ADE {distances.mean():.7g}", flush=True)
+
+    table = pd.DataFrame(indicators)
+    table.index.names = ["metric_name", "group_name"]
+    times = pd.Index(np.arange(1, FORECAST + 1) * data.interval_s, name="time_s")
+    return table, pd.DataFrame(curves, index=times)
+
+
+def draw_panels(table, curves, interval, reporter):
+    names = table.columns
+    palette = dict(zip(TRAINING_MODULES, (
+        "#567daf", "#d88c48", "#639878", "#9e75a6", "#64a8af", "#b19b51", "#8d9199", "#be4245"
+    )))
+    colors = [palette[name] for name in names]
+    for group in ("all", *GROUPS):
+        metrics = ("Euclidean distance", "MAPE(%)") if group == "all" else ("Euclidean distance",)
+        for metric in metrics:
+            fig, ax = plt.subplots(figsize=(5.1, 3.6), layout="constrained")
+            if (metric, group) in table.index:
+                values = table.loc[(metric, group)]
+                bars = ax.bar(names, values, color=colors)
+                ax.bar_label(bars, fmt="%.4g", fontsize=7, padding=2)
+                ax.set_ylim(0, max(values.max() * 1.16, 1e-9))
+                ax.tick_params(axis="x", labelrotation=45, labelsize=8)
             else:
-                cfg.parser(section_map[name], data_sec_name,  mode="test")
+                ax.text(0.5, 0.5, "No windows in this group", ha="center", transform=ax.transAxes)
+            ax.set_ylabel("ADE (°)" if metric == "Euclidean distance" else "MAPE (%)")
+            reporter.save(fig, f"compare_1d_{group}_{metric.replace(' ', '_')}")
 
-            model_load_path = os.path.join(model_save_dir, "models", "best_valid")
-            trainer = Trainer(model_load_path, cfg.train_args, train_dataset=cfg.train_dataset, eval_dataset=cfg.valid_dataset)
-            cfg.config_summary(trainer.reporter)
+    fig, ax = plt.subplots(figsize=(5.1, 3.6), layout="constrained")
+    for name in names:
+        ax.plot(curves.index, curves[name], label=name, color=palette[name])
+    ax.set(xlabel="Forecast time (s)", ylabel="Mean Euclidean distance (°)")
+    ax.legend(fontsize=8, ncols=2)
+    reporter.save(fig, "compare_by_time_all_euclidean")
 
-            model_output, predict_info = trainer.predict({name: cfg.valid_dataset})
-            model_original_ep = {k:cfg.data_fn_inv_eval_prediction(v) for k,v in model_output.items()}
-
-            with eval_hd.manager_raw_data() as raw_hd:
-                raw_hd.update_data(model_original_ep)
-                eval_hd.register_count_paras(name, trainer.model)
-                eval_hd.register_error()
-                eval_hd.indicator_update(name, predict_info)
-
-                # 整体效果把握
-                eval_hd.raw_eval_willow(raw_tracks, sample_rule=20, used_tracks=30)
-                eval_hd.raw_eval_predict_frames(48, pic_raw=3, pic_column=4)
-        # eval_hd.finish()
-
-        # reporter("[+] prediction info of those model:").md().log()
-        # reporter(str(eval_hd.indicator)).md().log()
-        eval_hd.save_indicator_csv()
-
-        # 查看误差信息
-        eval_hd.summary_metric()
-        eval_hd.eval_compare_metrics_bar("ConvFIS", box_like=False, top_round=5)
-        eval_hd.eval_show_indicator(["mse"],main_model_name="ConvFIS",)
-        eval_hd.eval_metrics_by_time(columns=columns, unit_s=cfg.getint("x_unit_s"), draw_confidence_interval=False)
-
-        # 查看参数与速度与mse的三视图
-        # 参数-速度
-        # eval_hd.set_plot_params({"figure.width_scale": 0.32, "figure.height_scale": 0.32,})
-        eval_hd.eval_show_indicator(["trainable_params","eval_items_per_ms"],
-                                    x_log=True, y_alias="Eval speed (it/ms)")
-        # eval_hd.eval_show_indicator(["trainable_params","eval_time_per_item_ms"],
-        #                             x_log=True, y_alias="Eval time (ms/it)")
-        # # 速度-mse
-        # eval_hd.eval_show_indicator(["eval_items_per_ms","mse"],
-        #                             x_log=False, x_alias="Eval speed (it/ms)")
-        # # eval_hd.eval_show_indicator(["eval_time_per_item_ms","mse"],
-        # #                             x_log=False, x_alias="Eval time (ms/it)")
-        # 参数-mse
-        eval_hd.eval_show_indicator(["trainable_params","mse"],
-                                    x_log=True,)
-        # # 用参数作为散点图大小的 - 速度-mse
-        # eval_hd.eval_show_indicator(["eval_items_per_ms","mse","trainable_params"],
-        #                             y_log=False, z_log=True, x_alias="Eval speed (it/ms)")
-        # # eval_hd.eval_show_indicator(["eval_items_per_ms","mse","trainable_params"],
-        # #                             y_log=False, z_log=True, x_alias="Eval speed (it/ms)")
-        # # eval_hd.eval_show_indicator(["eval_items_per_ms","mse","trainable_params"],
-        # #                             y_log=False, z_log=False, x_alias="Eval speed (it/ms)")
-
-        eval_hd.eval_show_indicator(["trainable_params"],
-                                     y_log=True,)
-        # eval_hd.set_plot_default()
-        # 查看使用轨迹
-        eval_hd.eval_track_display(raw_tracks, flag_split=False, mix=True)
-        eval_hd.eval_track_display(raw_tracks, flag_split=False, mix=True, heat=True, heat_bins=200)
+    if interval == 10:
+        parameters = table.loc[("trainable_params", "/")]
+        for row, suffix, ylabel in (
+            (("eval_items_per_ms", "/"), "speed", "Throughput (samples/ms)"),
+            (("MSE", "all"), "MSE", "MSE (°²)"),
+        ):
+            fig, ax = plt.subplots(figsize=(5.1, 3.6), layout="constrained")
+            values = table.loc[row]
+            ax.scatter(parameters, values, color=colors)
+            ax.set(xscale="log", xlabel="Trainable parameters", ylabel=ylabel)
+            ax.margins(x=0.18, y=0.18)
+            for name in names:
+                ax.annotate(name, (parameters[name], values[name]), xytext=(0, 5),
+                            textcoords="offset points", ha="center", fontsize=8)
+            reporter.save(fig, f"compare_2d_all_[trainable_params-{suffix}]")
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seconds", type=int, choices=(6, 10, 20), nargs="+", default=[6, 10, 20])
+    parser.add_argument("--models", nargs="+", choices=list(TRAINING_MODULES), default=list(TRAINING_MODULES))
+    parser.add_argument("--checkpoint", nargs=2, action="append", default=[], metavar=("MODEL", "DIR"),
+                        help="Use a training run or checkpoint directory for one model. Repeat for more models.")
+    parser.add_argument("--batch-size", type=positive_int, default=64)
+    parser.add_argument("--limit", type=positive_int, help="Evaluate only the first N windows per interval")
+    parser.add_argument("--device", type=torch.device, default="cpu")
+    parser.add_argument("--output-dir", type=Path, help="Root for per-interval tables and SVG panels")
+    args = parser.parse_args()
+    checkpoints = dict(args.checkpoint)
+    if checkpoints and len(args.seconds) != 1:
+        parser.error("Specify a single --seconds value when comparing local checkpoints")
+    if len(checkpoints) != len(args.checkpoint) or not checkpoints.keys() <= set(args.models):
+        parser.error("Each --checkpoint must name a different model selected by --models")
+    partial = set(args.models) != set(TRAINING_MODULES)
+    if args.limit or (partial and not checkpoints):
+        default_dir = "output/preview"
+    else:
+        default_dir = "output/local" if checkpoints else "output/panels"
+    root = args.output_dir or Path(default_dir)
+    for interval in args.seconds:
+        data = load_eval_data(interval, limit=args.limit)
+        reporter = FigureReporter(root / f"{interval}s")
+        metrics, curves = evaluate(data, args.models, args.batch_size, args.device, checkpoints)
+        reporter.table(metrics, "indicator")
+        reporter.table(curves, "euclidean_by_step")
+        draw_panels(metrics, curves, interval, reporter)
+        del data

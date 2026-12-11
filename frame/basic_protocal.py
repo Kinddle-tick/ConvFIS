@@ -11,10 +11,6 @@ import numpy as np
 import pandas as pd
 import datetime
 
-# from frame.data_process.data_processor import ProcessorFactory
-# from frame.data_process.data_processor import Processor
-
-FILENAME_data_group_track_pt = "tracklist.pt"
 FILENAME_data_group_info = "info.json"
 FILENAME_data_group_csv = "all_track.csv"
 COLUMN_divide_data = "sample_id"

@@ -1,4 +1,3 @@
-import yaml
 import os
 import torch
 from functools import lru_cache
@@ -35,6 +34,8 @@ def load_config(config_path=None)->[configparser.ConfigParser, dict]:
         return base_config, config_dict
 
 def load_model_card(model_card_path=""):
+    import yaml
+
     if os.path.splitext(model_card_path)[1] == ".yaml":
         with open(model_card_path, "r") as f:
             model_card = yaml.safe_load(f)

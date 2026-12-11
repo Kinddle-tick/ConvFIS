@@ -13,7 +13,6 @@ from email.policy import default
 from sched import scheduler
 
 import numpy as np
-from accelerate import Accelerator
 from dataclasses import dataclass, field, Field
 import socket
 from datetime import datetime
@@ -25,10 +24,7 @@ import dill
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple, Type, Union
 from enum import Enum
 
-from huggingface_hub.hf_api import ModelInfo
-from pyarrow.dataset import dataset
 from torch.utils.data import Dataset, DataLoader
-from torch.xpu import device
 from tqdm.auto import tqdm
 
 from .util import get_str_time, StateEnum, EvalPrediction
@@ -98,6 +94,8 @@ class Trainer:
     ):
         self.model = None
         self.model_info = {}
+        self.model_config = None
+        self.interval_s = None
         self.loaded_scheduler_state_dict = None
         self.loaded_optimizer_state_dict = None
 
@@ -113,7 +111,6 @@ class Trainer:
 
         self.optimizer, self.lr_scheduler = optimizers
 
-        self.accelerator = Accelerator()        # 和多显卡有关 目前未启用
         self.trainer_state = TrainerState()     # 训练器状态跟踪
         self.trainer_ctrl = TrainerControl(self.reporter)   # 训练跟踪器
 
@@ -282,6 +279,7 @@ class Trainer:
         data_loader_len = len(data_loader)
         self.trainer_state.epoch_avg_loss_train = self.trainer_state.epoch_avg_loss_valid = None
         md_kwargs["mode"] = self.trainer_state.epoch_property.value
+        model.train(self.trainer_state.epoch_property == EpochProperty.TRAIN)
         # metric_use_data_list = []
         model_output_list = []
         model_input_list = []
@@ -379,7 +377,8 @@ class Trainer:
         target = target.to(dtype=next(model.parameters()).dtype).to(self.args.model_device).detach()
         self.trainer_state.state_step = StateEnum.ACTIVE
 
-        model_output:ModelOutput = self.drive_model(model, sample, target, *md_args, **md_kwargs)
+        with torch.set_grad_enabled(not self.trainer_state.skip_backward):
+            model_output = self.drive_model(model, sample, target, *md_args, **md_kwargs)
         detached_model_output = {k:v.detach().cpu().numpy() for k,v in model_output.items() if v is not None}
 
         if not self.trainer_state.skip_loss:
@@ -489,6 +488,13 @@ class Trainer:
             return None
 
 
+    def set_model_config(self, config, *, interval_s=None):
+        """Record the exact constructor arguments alongside newly trained weights."""
+        if hasattr(config, "_asdict"):
+            config = config._asdict()
+        self.model_config = dict(config)
+        self.interval_s = interval_s
+
     def save_model(self, save_dir, comment="model", state_dict=None, optimizer_=None, scheduler_=None):
         model = self.model
         save_dir = os.path.join(save_dir, comment)
@@ -509,6 +515,10 @@ class Trainer:
                      "state_dict": _torch_save(state_dict, save_dir, "state_dict.pt", dill),
 
                      }
+        if self.model_config is not None:
+            json_dict["model_config"] = self.model_config
+        if self.interval_s is not None:
+            json_dict["interval_s"] = self.interval_s
         if optimizer_ is not None:
             # json_dict["optimizer"] = _torch_save(optimizer_, save_dir, "optimizer.pt")
             json_dict["optimizer_state_dict"] = _torch_save(optimizer_.state_dict(), save_dir, "optimizer_state.pt")
@@ -551,6 +561,8 @@ class Trainer:
         # model = torch.load(data["total_model"], map_location=model_device, pickle_module=dill)
         model.load_state_dict(state_dict)
         if replace:
+            self.model_config = data.get("model_config")
+            self.interval_s = data.get("interval_s")
             self.trainer_state.epoch = last_epoch if last_epoch is not None else 0
             self.args.epoch_current = last_epoch if last_epoch is not None else 0
             self.init_model(model)

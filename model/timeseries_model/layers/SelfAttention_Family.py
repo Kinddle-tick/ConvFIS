@@ -3,8 +3,6 @@ import torch.nn as nn
 import numpy as np
 from math import sqrt
 from ..utils.masking import TriangularCausalMask, ProbMask
-from reformer_pytorch import LSHSelfAttention
-from einops import rearrange, repeat
 
 
 class DSAttention(nn.Module):
@@ -216,6 +214,8 @@ class AttentionLayer(nn.Module):
 class ReformerLayer(nn.Module):
     def __init__(self, attention, d_model, n_heads, d_keys=None,
                  d_values=None, causal=False, bucket_size=4, n_hashes=4):
+        from reformer_pytorch import LSHSelfAttention
+
         super().__init__()
         self.bucket_size = bucket_size
         self.attn = LSHSelfAttention(
@@ -276,6 +276,8 @@ class TwoStageAttentionLayer(nn.Module):
                                   nn.Linear(d_ff, d_model))
 
     def forward(self, x, attn_mask=None, tau=None, delta=None):
+        from einops import rearrange, repeat
+
         # Cross Time Stage: Directly apply MSA to each dimension
         batch = x.shape[0]
         time_in = rearrange(x, 'b ts_d seg_num d_model -> (b ts_d) seg_num d_model')
