@@ -94,14 +94,17 @@ Full pretrained comparisons write to `output/panels/<interval>s/`. Local compari
 
 ## Pretrained weights
 
-Training and comparing your own runs require only the repository. The 40 trained parameter files for the paper are stored separately from Git. The [manifest](pretrained/manifest.json) lists each model configuration, training run, epoch and SHA-256 digest.
+The repository includes the MixTrack trajectory data for training and evaluating your own models. To reproduce the paper's results with the 40 pretrained checkpoints, download [parameters_v1.0.zip from the v1.0.0 release](https://github.com/Kinddle-tick/ConvFIS/releases/download/v1.0.0/parameters_v1.0.zip).
 
-<!-- Add the permanent weights download link here once available. -->
-
-If you have `ConvFIS-weights.zip`, extract it in the repository root. The following optional check verifies the files and runs a single-window forecast for each checkpoint on CPU.
+Save the ZIP in the repository root, alongside `requirements.txt`, and run the following command there. After extraction, the 20 s LSTM checkpoint should be at `pretrained/benchmark/20s/LSTM.pt`.
 
 ```bash
-python -m zipfile -e ConvFIS-weights.zip .
+python -m zipfile -e parameters_v1.0.zip .
+```
+
+After installing the project dependencies, you can verify all 40 file hashes and run one forecast per checkpoint on CPU with the command below. Each checkpoint's model configuration, training run, epoch and SHA-256 digest are listed in the [manifest](pretrained/manifest.json).
+
+```bash
 python -m release_tool.reproduction.verify
 ```
 
