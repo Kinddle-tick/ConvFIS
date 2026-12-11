@@ -7,8 +7,10 @@ from pathlib import Path
 
 import torch
 
+from .. import PROJECT_ROOT
 
-ROOT = Path(__file__).resolve().parents[1] / "pretrained"
+
+ROOT = PROJECT_ROOT / "pretrained"
 TRAINING_MODULES = {
     "GPT-2": "main_train_GPT2",
     "Transformer": "main_train_Transformer",

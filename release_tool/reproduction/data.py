@@ -2,15 +2,15 @@
 
 from dataclasses import dataclass
 from functools import cached_property
-from pathlib import Path
 
 import numpy as np
 
 from frame.data_process.data_reader import DataReaderDataGroup
 from frame.data_process.data_transform import StandardScaler
+from .. import PROJECT_ROOT
 
 
-DATA = Path(__file__).resolve().parents[1] / "source" / "data_group"
+DATA = PROJECT_ROOT / "source" / "data_group"
 OBSERVED = 60
 FORECAST = 40
 GROUPS = ("straight", "turn_easy", "turn_medium", "turn_hard")

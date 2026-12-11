@@ -2,7 +2,7 @@
 
 Research code for **Interpretable long-term target trajectory forecasting in open space via trainable fuzzy inference learning**.
 
-ConvFIS learns fuzzy rules from 60 observations of longitude, latitude, height and speed to forecast the next 40 states. This repository includes the processed MixTrack datasets, ConvFIS and seven baselines, a common evaluation script and the [main figure scripts](#main-figures).
+ConvFIS learns fuzzy rules from 60 observations of longitude, latitude, height and speed to forecast the next 40 states. This repository includes the raw flight database and processed MixTrack datasets, ConvFIS and seven baselines, a common evaluation script and the [main figure scripts](#main-figures).
 
 <!-- Add the journal citation, DOI and BibTeX entry here once the publication details are final. -->
 
@@ -102,7 +102,7 @@ If you have `ConvFIS-weights.zip`, extract it in the repository root. The follow
 
 ```bash
 python -m zipfile -e ConvFIS-weights.zip .
-python -m reproduction.verify
+python -m release_tool.reproduction.verify
 ```
 
 | Directory under `pretrained/` | Contents |
@@ -136,7 +136,7 @@ After the comparison, run the commands below from the repository root.
 
 For [local training runs](#compare-local-training-runs), evaluate each required interval separately using the same `--output-dir`. Pass that directory to the drawing script with `--panels`. For example, if the comparison used `--output-dir output/my_comparison`, run `python draw_fig1_ade_mape.py --panels output/my_comparison`.
 
-The [layout files](configs/) select the panels and their order. Edit the paths under `[panels]` to assemble a different selection. Paths are relative to `--panels`. Within a row, separate panel filenames with `|`. Keep the row and column titles aligned with the grid. The [assembly function](picture_combine/svg_grid.py) uses only the Python standard library.
+The [layout files](configs/) select the panels and their order. Edit the paths under `[panels]` to assemble a different selection. Paths are relative to `--panels`. Within a row, separate panel filenames with `|`. Keep the row and column titles aligned with the grid. The [assembly function](release_tool/picture_combine/svg_grid.py) uses only the Python standard library.
 
 For a quick layout check, run `python main_eval_compare_all.py --limit 32`, then pass `--panels output/preview` to the drawing script. A small sample can leave some difficulty groups empty. Run the full split for quantitative comparisons.
 
@@ -174,6 +174,16 @@ Figure 10 is a manually drawn architecture diagram. The [ConvFIS implementation]
 
 ## Data and metrics
 
+Training and evaluation read the processed CSVs directly. To reproduce preprocessing from the [raw flight database](source/quin33.sqlite), run the following optional command from the repository root.
+
+```bash
+python main_data_flight.py
+```
+
+The [preprocessing script](main_data_flight.py) writes `all_track.csv` and `info.json` under `output/data_group/quin33_{6,10,20}s/`. To rebuild only the 20 s dataset, run `python main_data_flight.py --seconds 20`.
+
+For each flight, the script keeps the first observation at each timestamp, masks height outside [0, 500] and speed outside [75, 600], and applies second-order polynomial interpolation on a one-second grid. It then samples the requested interval, clips height and speed to the same bounds, retains tracks with more than 120 observations and shuffles whole tracks with seed 42 before assigning sample IDs.
+
 Each [MixTrack dataset](source/data_group/) contains `all_track.csv` and `info.json`. The original protocol standardizes the four state variables across all tracks. It uses the first 70% of tracks for training and the remaining 30% for both validation and evaluation. Windows advance by one step within each track.
 
 | Interval | Evaluation windows | Straight | Easy turn | Medium turn | Hard turn |
@@ -182,7 +192,7 @@ Each [MixTrack dataset](source/data_group/) contains `all_track.csv` and `info.j
 | 10 s | 113,964 | 28,989 | 45,275 | 26,519 | 13,181 |
 | 20 s | 47,979 | 3,876 | 17,366 | 21,028 | 5,709 |
 
-[Difficulty groups](reproduction/data.py) use an alpha-beta filter and scores normalized over each evaluation split. [Position metrics](reproduction/metrics.py) use longitude and latitude after inverse standardization. Average displacement error (ADE) is the mean Euclidean distance in degrees. Mean absolute percentage error (MAPE) is reported in percent. For RMSE, we take the square root of the mean squared error across windows, then average over steps and coordinates.
+[Difficulty groups](release_tool/reproduction/data.py) use an alpha-beta filter and scores normalized over each evaluation split. [Position metrics](release_tool/reproduction/metrics.py) use longitude and latitude after inverse standardization. Average displacement error (ADE) is the mean Euclidean distance in degrees. Mean absolute percentage error (MAPE) is reported in percent. For RMSE, we take the square root of the mean squared error across windows, then average over steps and coordinates.
 
 ## Acknowledgements
 

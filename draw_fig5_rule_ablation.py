@@ -7,10 +7,10 @@ import pandas as pd
 from matplotlib import pyplot as plt
 
 from model.training import ABLATION_BATCHES
-from reproduction.checkpoints import load_model, load_training_checkpoint
-from reproduction.data import load_eval_data
-from reproduction.figures import FigureReporter, analysis_parser, infer
-from reproduction.metrics import trajectory_errors
+from release_tool.reproduction.checkpoints import load_model, load_training_checkpoint
+from release_tool.reproduction.data import load_eval_data
+from release_tool.reproduction.figures import FigureReporter, analysis_parser, infer
+from release_tool.reproduction.metrics import trajectory_errors
 
 
 def evaluate_ablation(data, batch_size, device, checkpoints=None):

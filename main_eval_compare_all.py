@@ -9,10 +9,10 @@ import pandas as pd
 import torch
 from matplotlib import pyplot as plt
 
-from reproduction.checkpoints import TRAINING_MODULES, load_model, load_training_checkpoint
-from reproduction.data import FORECAST, GROUPS, difficulty_groups, load_eval_data
-from reproduction.figures import FigureReporter, positive_int
-from reproduction.metrics import trajectory_errors
+from release_tool.reproduction.checkpoints import TRAINING_MODULES, load_model, load_training_checkpoint
+from release_tool.reproduction.data import FORECAST, GROUPS, difficulty_groups, load_eval_data
+from release_tool.reproduction.figures import FigureReporter, positive_int
+from release_tool.reproduction.metrics import trajectory_errors
 
 
 METRICS = {

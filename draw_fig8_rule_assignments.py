@@ -6,11 +6,11 @@ import pandas as pd
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 
-from reproduction.figures import FigureReporter, analysis_parser, infer
-from reproduction.rule_plots import plot_rule_assignments
+from release_tool.reproduction.figures import FigureReporter, analysis_parser, infer
+from release_tool.reproduction.rule_plots import plot_rule_assignments
 from frame.painter_format import PlotTemplate
-from reproduction.checkpoints import load_rule_model
-from reproduction.data import load_eval_data
+from release_tool.reproduction.checkpoints import load_rule_model
+from release_tool.reproduction.data import load_eval_data
 
 SNAPSHOTS = {0: "init_train", 64: "cp_train64", 500: "cp_train500"}
 STRIDE = 10

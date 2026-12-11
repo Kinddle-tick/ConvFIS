@@ -7,9 +7,9 @@ import pandas as pd
 import torch
 from matplotlib import pyplot as plt
 
-from reproduction.checkpoints import load_rule_model
-from reproduction.figures import FigureReporter, analysis_parser
-from reproduction.rule_plots import plot_consequent_diffusion
+from release_tool.reproduction.checkpoints import load_rule_model
+from release_tool.reproduction.figures import FigureReporter, analysis_parser
+from release_tool.reproduction.rule_plots import plot_consequent_diffusion
 
 TRAINING_RUNS = (37, 23, 78, 15, 64)
 

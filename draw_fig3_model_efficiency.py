@@ -3,7 +3,7 @@
 First run `python main_eval_compare_all.py --seconds 10` to generate the 10s panels.
 """
 
-from picture_combine import draw_figure
+from release_tool.picture_combine import draw_figure
 
 
 if __name__ == "__main__":

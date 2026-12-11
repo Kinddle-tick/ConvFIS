@@ -5,8 +5,9 @@ import configparser
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from .. import PROJECT_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+
 SVG = "http://www.w3.org/2000/svg"
 XLINK = "http://www.w3.org/1999/xlink"
 ET.register_namespace("", SVG)
@@ -91,7 +92,7 @@ def _compose(config: Path, panels: Path):
 
 def draw_figure(number: int, config_name: str):
     """Read a paper layout and save a single standalone, editable SVG."""
-    default_panels = ROOT / "output" / "panels"
+    default_panels = PROJECT_ROOT / "output" / "panels"
     intervals = "10s" if number == 3 else "6s, 10s and 20s"
     command = "python main_eval_compare_all.py" + (" --seconds 10" if number == 3 else "")
     parser = argparse.ArgumentParser(
@@ -102,10 +103,10 @@ def draw_figure(number: int, config_name: str):
     )
     parser.add_argument("--panels", type=Path, default=default_panels,
                         help="Parent directory of the comparison results (default: output/panels).")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "output" / "figures",
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "output" / "figures",
                         help="Destination for the combined SVG.")
     args = parser.parse_args()
-    config = ROOT / "configs" / config_name
+    config = PROJECT_ROOT / "configs" / config_name
     if not config.is_file():
         parser.error(f"Missing figure layout: {config}")
     try:
